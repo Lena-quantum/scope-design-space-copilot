@@ -1,0 +1,20 @@
+// Assembles the app from src/ into dist/: an artifact page (content only) and a standalone index.html.
+const fs=require('fs'),path=require('path'),src=f=>fs.readFileSync(path.join(__dirname,'src',f),'utf8');
+const model=src('10-model.js');
+const M=new Function(model+';return {sampleSpace,packV,SEED,N_SCHEMES,nK};')();
+let t=Date.now();const D=M.sampleSpace(M.N_SCHEMES,M.SEED);
+const vb=Buffer.from(D.flatMap(d=>M.packV(d.v))),ki=new Int32Array(D.length*M.nK);
+D.forEach((d,i)=>d.k.forEach((x,j)=>ki[i*M.nK+j]=Math.round(x*100)));
+const EMB=`const EMB={v:"${vb.toString('base64')}",k:"${Buffer.from(ki.buffer).toString('base64')}"};`;
+console.log('schemes',D.length,'draws',M.sampleSpace.draws,'eval ms',Date.now()-t);
+const js=[model,EMB,...['20-data.js','30-views.js','40-left.js','55-learn.js','60-curate.js','70-probe.js','80-evolve.js','85-agent.js','90-board.js','95-text.js','99-boot.js'].map(src)].join('\n');
+const title='SCOPE Design Space Copilot';
+const fonts=`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">`;
+const three=`<script async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>`;
+const content=`${fonts}\n<style>\n${src('styles.css')}</style>\n${three}\n${src('body.html')}\n<script>\n(function(){\n"use strict";\n${js}\n})();\n</script>\n`;
+fs.mkdirSync(path.join(__dirname,'dist'),{recursive:true});
+fs.writeFileSync(path.join(__dirname,'dist','scope-copilot.html'),`<title>${title}</title>\n`+content);
+fs.writeFileSync(path.join(__dirname,'dist','index.html'),`<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<title>${title}</title>\n<meta name="description" content="SCOPE: a working tool for AI-supported decisions in early architectural design, in which the designer and the system both learn.">\n<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}</style>\n</head>\n<body>\n${content}</body>\n</html>\n`);
+fs.copyFileSync(path.join(__dirname,'dist','index.html'),path.join(__dirname,'index.html'));
+fs.writeFileSync(path.join(__dirname,'notebooks','data.json'),JSON.stringify(D.map(d=>({v:d.v,k:d.k}))));
+console.log('artifact kB',(fs.statSync(path.join(__dirname,'dist','scope-copilot.html')).size/1024).toFixed(0));

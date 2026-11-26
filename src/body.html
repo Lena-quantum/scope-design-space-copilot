@@ -1,0 +1,234 @@
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand">
+        <h1>SC<span>O</span>PE</h1>
+        <p>Design Space Copilot for early architectural design</p>
+      </div>
+      <div class="caseline" style="margin-top:8px">
+        <span>Case <b>Quartier am Park</b></span>
+        <span>Site <b>240 × 100 m, 2.4 ha</b></span>
+        <span>Munich <b>48.1° N</b></span>
+        <span>Road <b>north</b>, park <b>south</b></span>
+        <span id="nVariants"></span>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="ghost" id="btnBrief" type="button">Load a brief</button>
+      <button class="ghost solid" id="btnBoard" type="button">Design board</button>
+      <button class="ghost" id="btnMethod" type="button">Models and sources</button>
+      <button class="ghost" id="btnAbout" type="button">About</button>
+    </div>
+  </header>
+
+  <nav class="steps" role="tablist" aria-label="SCOPE modules">
+    <button class="step" role="tab" data-tab="S" aria-selected="true" id="tab-S"><span class="L">S</span><span class="t"><b>Structure</b><small>families in the space</small></span></button>
+    <button class="step" role="tab" data-tab="C" aria-selected="false" id="tab-C"><span class="L">C</span><span class="t"><b>Curate</b><small>good and different options</small></span></button>
+    <button class="step" role="tab" data-tab="O" aria-selected="false" id="tab-O"><span class="L">O</span><span class="t"><b>Orient</b><small>guidance that adapts</small></span></button>
+    <button class="step" role="tab" data-tab="P" aria-selected="false" id="tab-P"><span class="L">P</span><span class="t"><b>Probe</b><small>predict, then reveal</small></span></button>
+    <button class="step" role="tab" data-tab="E" aria-selected="false" id="tab-E"><span class="L">E</span><span class="t"><b>Evolve</b><small>both sides learn</small></span></button>
+  </nav>
+
+  <div class="grid">
+    <!-- LEFT: the design, visible on every tab -->
+    <aside>
+      <section class="panel" aria-labelledby="h-scheme">
+        <div class="ph"><h2 id="h-scheme">Your scheme</h2><span class="tag" id="schemeFam"><i class="dot"></i></span></div>
+        <div class="vtabs" role="tablist" aria-label="Drawing">
+          <button type="button" role="tab" data-view="plan" aria-selected="true">Site plan</button>
+          <button type="button" role="tab" data-view="axo" aria-selected="false">Volume</button>
+          <button type="button" role="tab" data-view="section" aria-selected="false">Section</button>
+          <button type="button" role="tab" data-view="floor" aria-selected="false">Floor plan</button>
+          <span class="sp"></span>
+          <button type="button" id="btnBoard2" title="All drawings and the 3D view">Enlarge</button>
+        </div>
+        <div class="viewbox"><svg id="designView" role="img" aria-label="Drawing of the current scheme"></svg></div>
+        <div class="legend small muted"><span id="viewCaption"></span></div>
+        <p class="note warn" id="reachNote" hidden></p>
+        <div class="kpis" id="kpiList"></div>
+        <p class="note" style="margin:8px 0 0">Each bar spans the range across all schemes and the tick marks yours. The values come from simplified models that read the same geometry as the drawings.</p>
+        <details class="ctl" open>
+          <summary>Adjust design variables</summary>
+          <div id="controls"></div>
+        </details>
+      </section>
+    </aside>
+
+    <!-- CENTRE -->
+    <main>
+      <section class="panel view" id="view-S" aria-labelledby="h-S">
+        <div class="ph"><div><div class="eyebrow">S · Structure</div><h2 id="h-S">The design space as a handful of families</h2></div><span class="tag" id="sStats"></span></div>
+        <p class="lede">Every dot is one generated scheme, placed by how its <b>11 performance values</b> compare. Clustering folds the space into <b>four families</b>, which is about as many groups as working memory can hold at once. Hover to inspect a scheme and click to load it.</p>
+        <div class="mapwrap"><canvas class="map" id="mapS" aria-label="Design space map coloured by family"></canvas><div class="tip" id="tipS" hidden></div><div class="axis-note" id="axisS"></div></div>
+        <div class="fam-list" id="famList"></div>
+      </section>
+
+      <section class="panel view" id="view-C" hidden aria-labelledby="h-C">
+        <div class="ph"><div><div class="eyebrow">C · Curate</div><h2 id="h-C">A spectrum of good options that differ in kind</h2></div></div>
+        <p class="lede">Choose what matters and set the hard limits. SCOPE computes the <b>Pareto front</b>, which holds every scheme for which no other scheme is at least as good on all goals and better on at least one. It widens the front into a <b>near-optimal band</b> and keeps the <b>best scheme per niche</b> of typology and structure, so the options differ in kind and not just in decimals.</p>
+        <div class="eyebrow" style="margin-top:4px">Goals</div>
+        <div class="chips" id="objChips" style="margin-top:6px"></div>
+        <div class="cons" id="consBox"></div>
+        <div class="stats" id="cStats"></div>
+        <div class="mapwrap" style="margin-top:10px"><canvas class="map" id="mapC" aria-label="Design space map with Pareto front"></canvas><div class="tip" id="tipC" hidden></div><div class="axis-note">filled: front · ring: near-optimal band · grey: other feasible · cross: your scheme</div></div>
+        <h3 style="font-size:14px;margin-top:14px">Best scheme per niche <span class="muted small">(score out of 100, click to open)</span></h3>
+        <div class="archive" id="archive"></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <h3 style="font-size:14px">Curated options</h3>
+          <div class="seg" id="rankSeg" role="group" aria-label="Order options by"><button type="button" data-r="balance" aria-pressed="true">Balanced score</button><button type="button" data-r="fit" aria-pressed="false">Learned fit</button></div>
+        </div>
+        <p class="muted small" style="margin:2px 0 0" id="rankNote">Shortlisting a scheme tells the system that you prefer it to the other options shown.</p>
+        <div class="cards" id="cards"></div>
+
+        <div class="sub system" style="margin-top:16px">
+          <div class="ph" style="margin-bottom:4px"><div><div class="eyebrow">The system learns from you</div><h3>Which of these two would you take forward?</h3></div><span class="tag" id="duelStats"></span></div>
+          <p class="muted small" style="margin:0">Before you answer, the system makes its own prediction from your earlier choices. Each answer updates its picture of your priorities. Every second pair is the one it is least sure of, which teaches it most. The others are drawn at random and are used to test how well it predicts you.</p>
+          <div class="duel" id="duel"></div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sec" type="button" id="duelSkip">Show another pair</button></div>
+          <div class="duelnote" id="duelNote" hidden></div>
+        </div>
+      </section>
+
+      <section class="panel view" id="view-O" hidden aria-labelledby="h-O">
+        <div class="eyebrow">O · Orient</div>
+        <h2 id="h-O" style="margin-bottom:8px">Guidance whose behaviour is a design variable</h2>
+        <p class="lede">In a pilot study with four voice agents (reactive or proactive, neutral or supportive, 12 participants, three per agent), the same problems appeared with every agent, and people reacted differently to the same tone and initiative. The guide on the right therefore follows a few fixed rules and leaves the rest adjustable.</p>
+        <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">
+          <div class="card"><h3>One idea per message</h3><p class="small muted" style="margin:0">Five of eleven participants said the agent told them too much at once. Answers here stay within two short sentences, and the next step comes only when you ask for it.</p></div>
+          <div class="card"><h3>Initiative is a dial</h3><p class="small muted" style="margin:0">Check-ins felt supportive to some participants and intrusive to others. In reactive mode the guide only shows that a hint is available. In proactive mode it speaks when something happens in your session, and never on a timer.</p></div>
+          <div class="card"><h3>Tone is a dial</h3><p class="small muted" style="margin:0">One participant found the neutral agent harsh, while another found the supportive one annoying. You choose the tone.</p></div>
+          <div class="card"><h3>Always in writing</h3><p class="small muted" style="margin:0">Voice without anything to look at frustrated participants, so all guidance stays readable in the panel.</p></div>
+          <div class="card"><h3>Fading</h3><p class="small muted" style="margin:0">As your predictions in Probe improve, unprompted hints become rarer. Support that helps beginners gets in the way of experienced users, which is known as the expertise reversal effect.</p></div>
+          <div class="card"><h3>What triggers a hint</h3><p class="small muted" style="margin:0">A hint is triggered when another scheme beats yours on every goal, when you stay within one family, when several predictions in a row are far off, or when the limits leave no scheme.</p></div>
+        </div>
+        <div class="sub system" style="margin-top:16px">
+          <div class="eyebrow">The system learns which style works for you</div>
+          <h3>Adaptive mode</h3>
+          <p class="muted small" style="margin:2px 0 8px">In adaptive mode the guide chooses one of the four study styles for each message. You rate messages as helpful or not, and the styles you rate well are chosen more often. The method is Thompson sampling: each style has an estimated helpfulness with an uncertainty, and uncertain styles still get tried.</p>
+          <svg class="chart" id="chartStyleO" viewBox="0 0 520 150" role="img" aria-label="Estimated helpfulness of the four guide styles"></svg>
+        </div>
+      </section>
+
+      <section class="panel view" id="view-P" hidden aria-labelledby="h-P">
+        <div class="ph"><div><div class="eyebrow">P · Probe</div><h2 id="h-P">Predict before you see</h2></div><span class="tag" id="pStats"></span></div>
+        <p class="lede">People learn from the gap between what they expected and what happened. Estimate one value of a scheme you have not seen, then reveal it. Your error over the trials shows whether you are building an intuition for this design space or leaning on the tool. The questions drift towards the values you misjudge most.</p>
+        <div class="probe">
+          <div>
+            <div class="viewbox"><svg id="probeView" role="img" aria-label="Drawing of the scheme to estimate"></svg></div>
+            <div class="vtabs" style="margin:6px 0 0"><button type="button" data-pv="axo" aria-selected="true">Volume</button><button type="button" data-pv="plan" aria-selected="false">Site plan</button></div>
+            <dl class="params" id="probeParams"></dl>
+          </div>
+          <div class="predict">
+            <div class="eyebrow" id="probeCount">Trial 1</div>
+            <h3 id="probeQ"></h3>
+            <p class="small muted" id="probeAnchor" style="margin:0 0 6px"></p>
+            <div class="bigval" id="probeVal"></div>
+            <input type="range" id="probeSlider" aria-label="Your estimate" style="width:100%;accent-color:var(--you)">
+            <div class="small muted" style="margin-top:6px">How sure are you?</div>
+            <div class="conf seg" id="probeConf">
+              <button type="button" data-c="low" aria-pressed="false">Guessing</button>
+              <button type="button" data-c="mid" aria-pressed="true">Fairly sure</button>
+              <button type="button" data-c="high" aria-pressed="false">Confident</button>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+              <button class="btn" id="btnReveal" type="button">Reveal</button>
+              <button class="btn sec" id="btnNextProbe" type="button">Next scheme</button>
+              <button class="btn sec" id="btnLoadProbe" type="button">Open as my scheme</button>
+            </div>
+            <div class="reveal" id="probeReveal" hidden></div>
+          </div>
+        </div>
+        <h3 style="font-size:14px;margin-top:16px">Exploration coverage</h3>
+        <p class="muted small" style="margin:2px 0 0">The bars count the schemes you have opened in each family. Searching too narrowly is one of the most common blind spots in design decisions.</p>
+        <div class="cov" id="coverage"></div>
+        <h3 style="font-size:14px;margin-top:16px">Decision journal</h3>
+        <div id="journal" class="small muted"></div>
+      </section>
+
+      <section class="panel view" id="view-E" hidden aria-labelledby="h-E">
+        <div class="ph"><div><div class="eyebrow">E · Evolve</div><h2 id="h-E">Two learning curves</h2></div><span class="tag" id="eMode"></span></div>
+        <p class="lede">The tool is built so that both sides learn, and both are measured in the same way: by predictions that are checked against what really happened. Your predictions are about the design space. The system's predictions are about you.</p>
+        <div class="two">
+          <div class="sub person">
+            <div class="eyebrow">You learn the design space</div>
+            <h3>Prediction error per trial</h3>
+            <svg class="chart" id="chartErr" viewBox="0 0 360 190" role="img" aria-label="Your prediction error per trial"></svg>
+            <p class="note" id="errNote"></p>
+            <h3 style="margin-top:10px">Error by confidence</h3>
+            <svg class="chart" id="chartCal" viewBox="0 0 360 120" role="img" aria-label="Mean error by stated confidence"></svg>
+            <p class="note" id="calNote"></p>
+            <h3 style="margin-top:10px">Hints used per five trials</h3>
+            <svg class="chart" id="chartHint" viewBox="0 0 360 120" role="img" aria-label="Hints used per block of trials"></svg>
+          </div>
+          <div class="sub system">
+            <div class="eyebrow">The system learns you</div>
+            <h3>How often it predicts your choice</h3>
+            <svg class="chart" id="chartPreq" viewBox="0 0 360 190" role="img" aria-label="Share of your choices the system predicted"></svg>
+            <p class="note" id="preqNote"></p>
+            <h3 style="margin-top:10px">Your priorities, as learned</h3>
+            <svg class="chart" id="chartW" viewBox="0 0 360 230" role="img" aria-label="Learned weight of each performance value"></svg>
+            <p class="note" id="wNote"></p>
+            <h3 style="margin-top:10px">Guide style and question focus</h3>
+            <svg class="chart" id="chartStyleE" viewBox="0 0 360 120" role="img" aria-label="Estimated helpfulness of the four guide styles"></svg>
+            <p class="note" id="focusNote"></p>
+          </div>
+        </div>
+        <h3 style="font-size:14px;margin-top:16px">Learning summary of this session</h3>
+        <div class="resume" id="resume"></div>
+        <div class="stats" id="eStats" style="margin-top:10px"></div>
+        <h3 style="font-size:14px;margin-top:16px">The loop</h3>
+        <svg class="chart loopsvg" id="cycle" viewBox="0 0 760 278" role="img" aria-label="Diagram of the two learning loops" style="max-width:900px"></svg>
+        <h3 style="font-size:14px;margin-top:10px">Exports</h3>
+        <p class="muted small" style="margin:2px 0 6px">The package holds the design sheet, the massing model, the scheme data, the preference pairs, the session log and what the system has learned.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="btnExpZip" type="button">Download everything (.zip)</button>
+          <button class="btn sec" id="btnExpSheet" type="button">Design sheet (.html)</button>
+          <button class="btn sec" id="btnExpPairs" type="button">Preference pairs</button>
+          <button class="btn sec" id="btnExpLog" type="button">Session log (.json)</button>
+          <button class="btn sec" id="btnRD" type="button">Write a summary for the tool's developers</button>
+          <button class="btn sec" id="btnReset" type="button">Reset what the system learned</button>
+        </div>
+        <pre class="export" id="expPreview" hidden></pre>
+        <div id="rdOut" class="reveal small" hidden></div>
+      </section>
+    </main>
+
+    <!-- RIGHT: the guide -->
+    <aside class="panel agent" id="agent" aria-labelledby="h-agent">
+      <div class="ph"><div><div class="eyebrow">O · Orient</div><h2 id="h-agent">Design-space guide</h2></div><span class="tag" id="agentMode">rule-based</span></div>
+      <div class="modebar" role="group" aria-label="Guide style">
+        <button type="button" data-g="manual" aria-pressed="true">I set the style</button>
+        <button type="button" data-g="adaptive" aria-pressed="false">Adapt to me</button>
+      </div>
+      <div class="dials" id="dials">
+        <div class="dial"><label id="lblInit">Initiative</label>
+          <div class="seg" id="dialInit" role="group" aria-labelledby="lblInit">
+            <button type="button" data-v="reactive" aria-pressed="false">Reactive</button>
+            <button type="button" data-v="proactive" aria-pressed="true">Proactive</button>
+          </div></div>
+        <div class="dial"><label id="lblTone">Tone</label>
+          <div class="seg" id="dialTone" role="group" aria-labelledby="lblTone">
+            <button type="button" data-v="neutral" aria-pressed="true">Neutral</button>
+            <button type="button" data-v="supportive" aria-pressed="false">Supportive</button>
+          </div></div>
+      </div>
+      <div class="fade"><span>Hints fading</span><span class="meter"><i id="fadeBar" style="width:0%"></i></span><span class="mono" id="fadeTxt">0%</span></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div id="hintSlot"></div>
+      <form class="ask" id="askForm">
+        <input id="askIn" type="text" placeholder="Ask about a trade-off" autocomplete="off" aria-label="Ask the guide">
+        <button class="btn" type="submit" id="askBtn">Ask</button>
+      </form>
+      <div class="chips" style="margin-top:8px" id="quickAsk">
+        <button class="chip" type="button">Is my scheme beaten by another one?</button>
+        <button class="chip" type="button">What drives embodied carbon here?</button>
+        <button class="chip" type="button">Which family have I not looked at?</button>
+      </div>
+      <div class="status" id="agentStatus"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="board" id="board" hidden role="dialog" aria-modal="true" aria-labelledby="boardTitle"><div class="inner" id="boardInner"></div></div>
+<div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><div class="inner" id="drawerInner"></div></div>
+<div class="toast" id="toast" hidden></div>
